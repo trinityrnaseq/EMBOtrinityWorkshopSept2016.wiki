@@ -377,7 +377,7 @@ In the text box, put the path to your Trinotate.sqlite database, as shown above 
 
 You should now have TrinotateWeb running and serving the content in your Trinotate database:
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_homepage.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/EMBOtrinityWorkshopSept2016/images/TrinotateWebStart.png" width=450 />
 
 Take some time to click the various tabs and explore what's available.
 

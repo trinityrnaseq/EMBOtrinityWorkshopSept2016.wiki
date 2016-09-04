@@ -7,51 +7,39 @@ The following details the steps involved in:
 *   Quantifying transcript expression levels
 *   Identifying differentially expressed (DE) transcripts
 
-All required software and data are provided pre-installed on the Amazon EC2 AMI 'ami-2f6f3445'. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
-
-The workshop materials here expect that you have a minimal familiarity with UNIX.
-
-After launching and connecting to your running instance of the AMI, change your working directory to the base directory of these workshop materials.  We'll get there by moving down three directories:
-
-        %  cd workshop_data
-
-        %  cd transcriptomics
-
-        %  cd KrumlovTrinityWorkshopJan2016
-
->Yes, you could have just 'cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
-
-This 'KrumlovTrinityWorkshopJan2016' will be the base working directory for all the exercises below. We'll create other subdirectories here and move back and forth to our various workspaces that we generate along the way.
-
+The workshop materials here expect that you have a minimal familiarity with UNIX. All required software and data are provided pre-installed.
 
 ## Before We Begin
 
-Below, we refer to '%' as the terminal command prompt, and we use environmental variables such as $TRINITY_HOME and $TRINOTATE_HOME as shortcuts to referring to their installation directories in the AMI image.  To view the path to the installation directories, you can simply run:
+Connect to your running server instance using SSH (click your 'connect to terminal' link at <http://54.229.249.107:3000/connect>).
+
+Below, we refer to '%' as the terminal command prompt, and we use environmental variables such as $TRINITY_HOME and $TRINOTATE_HOME as shortcuts to referring to their installation directories.  To view the path to the installation directories, you can simply run:
 
      %   echo $TRINITY_HOME
 
 Also, some commands can be fairly long to type in, an so they'll be more easily displayed in this document, we separate parts of the command with '\' characters and put the rest of the command on the following line.  Similarly in unix you can type '\[return]' and you can continue to type in the rest of the command on the new line in the terminal.
 
-For viewing text files, we'll use the unix utilities 'head' (look at the top few lines), 'cat' (print the entire contents of the file), and 'less' (interactively page through the file), and for viewing PDF formatted files, we'll use the 'xpdf' viewer utility.
+For viewing text files, we'll use the unix utilities 'head' (look at the top few lines), 'cat' (print the entire contents of the file), and 'less' (interactively page through the file).
+
+Some outputs will be pdf files containing plots.  To view the pdf files, we'll use the Apache web server link to navigate to the file on the server, click it, and view it within the web browser.
+
+### Retrieving data to your own workspace
+
+For this course we will be using the data from this paper: Defining the transcriptomic landscape of Candida glabrata by RNA-Seq.  [Linde et al. Nucleic Acids Res. 2015](http://www.ncbi.nlm.nih.gov/pubmed/?term=25586221)  This work provides a detailed RNA-Seq-based analysis of the transcriptomic landscape of C. glabrata in nutrient-rich media (WT), as well as under nitrosative stress (GSNO), in addition to other conditions, but we'll restrict ourselves to just WT and GSNO conditions for demonstration purposes in this workshop.
+
+In your home area (just type 'cd' to get there), create a directory called 'TrinityWS', which we'll use as your Trinity workspace.  We'll be generating a *lot* of files and we'll want to keep them organized here in this workspace rather than cluttering up your home area.
+
+    # create the directory
+    %  mkdir TrinityWS
+
+    # enter the directory
+    %  cd TrinityWS
 
 
-### Last minute updates to the workshop materials:
+All sequence data is provided in the shared area. Copy all these data over to your workspace like so:
 
-Because the workshop materials have been tweaked ever so slightly after we had built the final AMI, we'll need to update the materials in this workshop data space to capture the latest content.
+    %  cp -r /home/training/share/Day4/EMBOtrinityWorkshopSept2016/data data
 
-To update, run the following two commands:
-
-    % rm data/mini_sprot.pep
-
-    % git pull
-
-
-Assuming no fatal errors occurred, you should now be ready for running the exercises below.
-
-
-### Data Content:
-
-For this course we will be using the data from this paper: Defining the transcriptomic landscape of Candida glabrata by RNA-Seq.  [Linde et al. Nucleic Acids Res. 2015](http://www.ncbi.nlm.nih.gov/pubmed/?term=25586221)    This work provides a detailed RNA-Seq-based analysis of the transcriptomic landscape of C. glabrata in nutrient-rich media (WT), as well as under nitrosative stress (GSNO), in addition to other conditions, but we'll restrict ourselves to just WT and GSNO conditions for demonstration purposes in this workshop.
 
 There are paired-end FASTQ formatted Illlumina read files for each of the two conditions, with three biological replicates for each.  All RNA-Seq data sets can be found in the data/ subdirectory:
 
@@ -81,9 +69,7 @@ It's generally good to evaluate the quality of your input data using a tool such
 Finally, another set of files that you will find in the data include 'mini_sprot.pep*', corresponding to a highly abridged version of the SWISSPROT database, containing only the subset of protein sequences that are needed for use in this workshop. It's provided and used here only to speed up certain operations, such as BLAST searches, which will be performed at several steps in the tutorial below. Of course, in exploring your own RNA-Seq data, you would leverage the full version of SWISSPROT and not this tiny subset used here.
 
 
-
 ## De novo assembly of reads using Trinity
-
 
 To generate a reference assembly that we can later use for analyzing differential expression, we'll combine the read data sets for the different conditions together into a single target for Trinity assembly. We do this by providing Trinity with a list of all the left and right fastq files to the --left and --right parameters as comma-delimited like so:
 

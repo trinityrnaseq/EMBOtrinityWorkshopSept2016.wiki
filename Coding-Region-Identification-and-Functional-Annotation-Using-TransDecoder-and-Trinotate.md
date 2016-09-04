@@ -371,13 +371,13 @@ Go to your apache URL and click the 'TrinotateWeb' link, followed by 'cgi-bin'.
 
 You should see a web form like so (but note your URL will be different!):
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/EMBOtrinityWorkshopSept2016/images/TrinotateWebStart.png" width=450 />
 
 In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/training/TrinityWS/Trinotate/Trinotate.sqlite").  Click 'Submit'.
 
 You should now have TrinotateWeb running and serving the content in your Trinotate database:
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/EMBOtrinityWorkshopSept2016/images/TrinotateWebStart.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/EMBOtrinityWorkshopSept2016/images/TrinotateWebLoaded.png" width=450 />
 
 Take some time to click the various tabs and explore what's available.
 

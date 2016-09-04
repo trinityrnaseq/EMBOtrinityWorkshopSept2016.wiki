@@ -213,15 +213,15 @@ Among the outputs, you should find a name-sorted bam file (where aligned reads a
 
 .
 
-    #read_type	count	pct
-    improper_pairs	3552	50.40
-    proper_pairs	2580	36.61
-    right_only	527	7.48
-    left_only	388	5.51
-    
-    Total aligned reads: 7047
+     #read_type	count	pct
+     improper_pairs	1776	44.61
+     proper_pairs	1292	32.45
+     right_only	525	13.19
+     left_only	388	9.75
+     
+     Total aligned rnaseq fragments: 3981
 
-Generally, in a high quality assembly, you would expect to see at least ~70% and at least ~70% of the reads to exist as proper pairs. Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only 36% of aligned reads are mapped as proper pairs, and half of aligned reads (50%) are found as 'improper_pairs', indicating that both paired reads align to the assembly, but they align to different transcript contigs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.
+Generally, in a high quality assembly, you would expect to see at least ~70% and at least ~70% of the reads to exist as proper pairs. Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only 45% of aligned reads are mapped as proper pairs, and a third of aligned reads (32%) are found as 'improper_pairs', indicating that both paired reads align to the assembly, but they align to different transcript contigs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.
 
 
 #### Assess number of full-length coding transcripts
@@ -301,6 +301,7 @@ and you should see the top of a tab-delimited file:
     TRINITY_DN105_c0_g1_i1  TRINITY_DN105_c0_g1  540     410.62            19.00           2883.65  13916.35  100.00
     TRINITY_DN106_c0_g1_i1  TRINITY_DN106_c0_g1  375     245.67            3.00            761.01   3672.58   100.00
 
+>Note, your values may differ due to differences in the order in which Trinity assembles your transcripts and assigns them unique identifiers.
 
 The key columns in the above RSEM output are the transcript identifier, the 'expected_count' corresponding to the number of RNA-Seq fragments predicted to be derived from that transcript, and the 'TPM' or 'FPKM' columns, which provide normalized expression values for the expression of that transcript in the sample.  
 
@@ -326,7 +327,7 @@ Note, a similar RSEM outputted gene expression file exists for the 'gene' level 
     TRINITY_DN105_c0_g1  TRINITY_DN105_c0_g1_i1  540.00  410.62            19.00           2883.65  13916.35
     TRINITY_DN106_c0_g1  TRINITY_DN106_c0_g1_i1  375.00  245.67            3.00            761.01   3672.58
 
-
+>Remember, your values may differ. :-)
 
 ### Run RSEM on each of the remaining five pairs of samples.
 
@@ -397,7 +398,13 @@ Process fastq pair 6 (last one!!):
 
 ### Generate a transcript counts matrix and perform cross-sample normalization:
 
-Now, given the expression estimates for each of the transcripts in each of the samples, we're going to pull together all values into matrices containing transcript IDs in the rows, and sample names in the columns.  We'll make two matrices, one containing the estimated counts, and another containing the TPM expression values that are cross-sample normalized using the TMM method.  This is all done for you by the following script in Trinity, indicating the method we used for expresssion estimation and providing the list of individual sample abundance estimate files:
+Now, given the expression estimates for each of the transcripts in each of the samples, we're going to pull together all values into matrices containing transcript IDs in the rows, and sample names in the columns.  We'll make two matrices, one containing the estimated counts, and another containing the TPM expression values that are cross-sample normalized using the TMM method.  This is all done for you by the following script in Trinity, indicating the method we used for expresssion estimation and providing the list of individual sample abundance estimate files.
+
+We're going to be using the R software, and to be sure that R can find where the various Bioconductor packages are installed, first run this to establish an environmental variable R_LIBS that R uses to locate them:
+
+    % export R_LIBS=~/.r-library/
+
+Now, generate your matrices:
 
     % $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method RSEM \
           --out_prefix Trinity_trans \
@@ -480,7 +487,7 @@ It's useful to perform certain downstream analyses, such as differential express
 
 The above RSEM quantitation generated 'gene' expression estimates in addition to the 'isoform' estimates.  The 'gene' estimates are in output files named '*.genes.results' instead of the '*.isoforms.results', and the output formats are similar.
 
-You should now be in the '/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016' directory. (You can verify this with the 'pwd' command).
+You should still be positioned in the 'TrinityWS/' workspace directory. (You can verify this with the 'pwd' command).
 
 Build a 'gene' expression count matrix and TMM-normalized expression matrix like so:
 
@@ -520,54 +527,53 @@ View the contents of the above output file:
 
 .
 
-    #E    min_expr   E-N50  num_transcripts
-    E1    28814.395  247    1
-    E3    28814.395  328    2
-    E4    18279.394  247    3
-    E5    18279.394  258    4
-    E6    17104.132  258    5
-    E7    16810.592  328    6
-    E8    13159.558  303    8
-    E9    12746.397  328    9
-    E10   12639.852  328    11
+    #E    min_expr   E-N50  num_transcripts 
+    E1    28814.384  247    1
+    E3    28814.384  328    2
+    E4    18279.431  247    3
+    E5    18279.431  258    4
+    E6    17104.167  258    5
+    E7    16810.586  328    6
+    E8    13159.553  303    8
+    E9    12746.392  328    9
+    E10   12639.847  328    11
     ....
-    E35   3377.805   443    74
-    E36   3377.805   434    78
-    E37   3377.805   428    82
-    E38   3377.805   424    86
-    E39   3377.805   424    90
-    E40   3377.805   423    94
-    E41   3270.612   424    98
-    E42   3270.612   424    103
-    E43   2592.034   424    107
-    E44   2592.034   423    112
-    E45   2592.034   428    117
+    E35   3377.812   443    74
+    E36   3377.812   434    78
+    E37   3377.812   428    82
+    E38   3377.812   424    86
+    E39   3377.812   424    90
+    E40   3377.812   423    94
+    E41   3270.611   424    98
+    E42   3270.611   424    103
+    E43   2592.033   424    107
+    E44   2592.033   423    112
+    E45   2592.033   428    117
     ....
-    E69   1906.139   404    272
-    E70   1901.811   396    281
-    E71   1503.354   388    289
-    E72   1503.354   384    298
-    E73   1503.354   380    307
-    E74   1503.354   376    317
-    E75   1503.354   375    326
-    E76   1503.354   370    336
-    E77   1503.354   370    346
+    E69   1906.138   404    273
+    E70   1901.810   396    281
+    E71   1503.353   388    290
+    E72   1503.353   384    299
+    E73   1503.353   380    308
+    E74   1503.353   376    317
+    E75   1503.353   375    326
+    E76   1503.353   370    336
+    E77   1503.353   370    346
     E78   1398.262   370    356
-    E79   1393.687   370    366
+    E79   1393.687   362    367
     ....
-    E89   948.242    329    483
+    E89   948.242    329    484
     E90   948.242    328    497
     E91   948.242    320    511
     E92   948.242    315    525
     E93   948.242    313    540
-    E94   948.242    313    555
-    E95   948.242    309    571
-    E96   883.830    308    588
-    E97   806.939    305    607
-    E98   806.939    302    627
-    E99   608.064    297    650
-    E100  0.021      285    689
-
+    E94   948.242    312    556
+    E95   948.242    309    572
+    E96   883.829    309    589
+    E97   806.938    305    607
+    E98   806.938    302    627
+    E99   608.064    296    651
+    E100  0.021      285    690
 
 The above table indicates the contig N50 value based on the entire transcriptome assembly (E100), which is a small value (285).  By restricting the N50 computation to the set of transcripts representing the top most 65% of expression data, we obtain an N50 value of 420.
 
@@ -576,7 +582,8 @@ Try plotting the ExN50 statistics:
 
     % $TRINITY_HOME/util/misc/plot_ExN50_statistic.Rscript ExN50.stats
     
-    % xpdf ExN50.stats.plot.pdf
+    Now find the plot 'ExN50.stats.plot.pdf' and view it using your Apache instance.
+    Your URL will look something like this: 'http://${your_IP_info}/home/TrinityWS/ExN50.stats.plot.pdf'
 
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/ExN50_stats.png" width=450 />

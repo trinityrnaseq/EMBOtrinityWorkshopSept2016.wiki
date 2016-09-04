@@ -364,18 +364,16 @@ At this point, the Trinotate database should be fully populated and ready to be 
 
 ### Launch and Surf TrinotateWeb
 
-TrinotateWeb is web-based software and runs locally on the same hardware we've been running all our computes (as opposed to your typical websites that you visit regularly, such as facebook).  Launch the mini webserver that drives the TrinotateWeb software like so:
+TrinotateWeb is web-based software and runs locally on the same hardware we've been running all our computes (as opposed to your typical websites that you visit regularly, such as facebook). We'll run TrinotateWeb via our apache instance.  
 
-    % $TRINOTATE_HOME/run_TrinotateWebserver.pl 3000
+Go to your apache URL and click the 'TrinotateWeb' link, followed by 'cgi-bin'.
 
 
-Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/index.cgi>
-
-You should see a web form like so:
+You should see a web form like so (but note your URL will be different!):
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
 
-In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/Trinotate.sqlite").  Click 'Submit'.
+In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/training/TrinityWS/Trinotate/Trinotate.sqlite").  Click 'Submit'.
 
 You should now have TrinotateWeb running and serving the content in your Trinotate database:
 

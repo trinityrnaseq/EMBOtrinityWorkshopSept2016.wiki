@@ -1,3 +1,5 @@
+Welcome to Part 2 of our Trinity workshop!  Here we will:
+
 *   Functionally annotating transcripts using Trinotate and predicting coding regions using TransDecoder
 *   Examining functional enrichments for DE transcripts using GOseq
 *   Interactively Exploring annotations and expression data via TrinotateWeb
@@ -6,13 +8,13 @@
 
 Now we have a bunch of transcript sequences and have identified some subset of them that appear to be biologically interesting in that they're differentially expressed between our two conditions - but we don't really know what they are or what biological functions they might represent.  We can explore their potential functions by functionally annotating them using our Trinotate software and analysis protocol.  To learn more about Trinotate, you can visit the [Trinotate website](http://trinotate.github.io/).
 
-Again, let's make sure that we're back in our primary working directory called 'KrumlovTrinityWorkshopJan2016':
+Again, let's make sure that we're back in our primary working directory called 'TrinityWS':
 
     % pwd
 
 .
 
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
+    /home/training/TrinityWS
 
 If you're not in the above directory, then relocate yourself to it.
 
@@ -111,10 +113,10 @@ Now, let's look for sequence homologies by just searching our predicted protein 
 Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
 
     % hmmscan --cpu 2 --domtblout TrinotatePFAM.out \
-              ../../trinnotate_databases/Pfam-A.hmm \
+              ~/share/Day4/Trinotate_Data/Pfam-A.hmm \
               Trinity.fasta.transdecoder.pep
 
->Note, hmmscan might take a few minutes to run.
+>Note, hmmscan might take just a few minutes to run.
 
 ### Computational prediction of sequence features
 
@@ -158,7 +160,7 @@ Those entries that have results contain output like so 'Topology=o5-24i59-78o88-
 
 ## Preparing and Generating a Trinotate Annotation Report
 
-Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  You'll find your 'Trinotate.sqlite' database in your base working directory for this workshop (ie. '/..../KrumlovTrinityWorkshopJan2016/Trinotate.sqlite').
+Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  
 
 
 ### Preparing Trinotate (loading the database)
@@ -168,32 +170,37 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
     % pwd
 .
 
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/Trinotate
+    /home/training/TrinityWS/Trinotate
+
+Now, copy the provided boilerplate Trinotate sqlite database over to your Trinotate workspace:
+
+    %  cp ~/share/Day4/Trinotate_Data/Trinotate_v3.sqlite Trinotate.sqlite
+
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite init \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init \
          --gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \
          --transcript_fasta ../trinity_out_dir/Trinity.fasta \
          --transdecoder_pep Trinity.fasta.transdecoder.pep
 
 Load in the various outputs generated earlier:
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite \
            LOAD_swissprot_blastx swissprot.blastx.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite \
            LOAD_swissprot_blastp swissprot.blastp.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_tmhmm tmhmm.out
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_tmhmm tmhmm.out
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_signalp signalp.out
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out
 
 ### Generate the Trinotate Annotation Report
 
-    % $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite report > Trinotate.xls
+    % $TRINOTATE_HOME/Trinotate Trinotate.sqlite report > Trinotate.xls
 
 View the report
 
@@ -201,13 +208,11 @@ View the report
 
 .
 
-    #gene_id        transcript_id   sprot_Top_BLASTX_hit    TrEMBL_Top_BLASTX_hit   RNAMMER prot_id prot_coords     sprot_Top_BLASTP_hit    TrEMBL_Top_BLASTP_hit   Pfam    SignalP TmHMM   eggnog  gene_ontology_blast     gene_ontology_pfam      transcript      peptide
-    TRINITY_DN144_c0_g1     TRINITY_DN144_c0_g1_i1  PUT4_YEAST^PUT4_YEAST^Q:1-198,H:425-490^74.24%ID^E:4e-29^RecName: Full=Proline-specific permease;^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Saccharomyces        .       .       .       .
-       .       .       .       .       .       COG0833^permease        GO:0016021^cellular_component^integral component of membrane`GO:0005886^cellular_component^plasma membrane`GO:0015193^molecular_function^L-proline transmembrane transporter activity`GO:0015175^molecular_function^neutral amino acid transmembrane transporter activity`GO:0015812^biological_process^gamma-aminobutyric acid transport`GO:0015804^biological_process^neutral amino acid transport`GO:0035524^biological_process^proline transmembrane transport`GO:0015824^biological_process^proline transport      .       .       .
-    TRINITY_DN179_c0_g1     TRINITY_DN179_c0_g1_i1  ASNS1_YEAST^ASNS1_YEAST^Q:1-168,H:158-213^82.14%ID^E:5e-30^RecName: Full=Asparagine synthetase [glutamine-hydrolyzing] 1;^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Saccharomyces        .
-       .       .       .       .       .       .       .       .       COG0367^asparagine synthetase   GO:0004066^molecular_function^asparagine synthase (glutamine-hydrolyzing) activity`GO:0005524^molecular_function^ATP binding`GO:0006529^biological_process^asparagine biosynthetic process`GO:0006541^biological_process^glutamine metabolic process`GO:0070981^biological_process^L-asparagine biosynthetic process    .       .       .
-    TRINITY_DN159_c0_g1     TRINITY_DN159_c0_g1_i1  ENO2_CANGA^ENO2_CANGA^Q:2-523,H:128-301^100%ID^E:4e-126^RecName: Full=Enolase 2;^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Nakaseomyces; Nakaseomyces/Candida clade      .       .       TRINITY_DN159_c0_g1_i1|m.1      2-523[+]        ENO2_CANGA^ENO2_CANGA^Q:1-174,H:128-301^100%ID^E:3e-126^RecName: Full=Enolase 2;^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Nakaseomyces; Nakaseomyces/Candida clade      .       PF00113.17^Enolase_C^Enolase, C-terminal TIM barrel domain^18-174^E:9.2e-79     .       .       .       GO:0005829^cellular_component^cytosol`GO:0000015^cellular_component^phosphopyruvate hydratase complex`GO:0000287^molecular_function^magnesium ion binding`GO:0004634^molecular_function^phosphopyruvate hydratase activity`GO:0006096^biological_process^glycolytic process     GO:0000287^molecular_function^magnesium ion binding`GO:0004634^molecular_function^phosphopyruvate hydratase activity`GO:0006096^biological_process^glycolytic process`GO:0000015^cellular_component^phosphopyruvate hydratase complex   .       .
-    ...
+    #gene_id        transcript_id   sprot_Top_BLASTX_hit    RNAMMER prot_id prot_coords     sprot_Top_BLASTP_hit    Pfam    SignalP TmHMM   eggnog  Kegg    gene_ontology_blast     gene_ontology_pfam      transcript      peptide
+    TRINITY_DN200_c0_g1     TRINITY_DN200_c0_g1_i1  BDH1_YEAST^BDH1_YEAST^Q:3-209,H:11-79^69.565%ID^E:7.34e-31^RecName: Full=(R,R)-butanediol dehydrogenase;^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Saccharomyces .       .       .       .       .       .       .       .       KEGG:sce:YAL060W`KO:K00004      GO:0005737^cellular_component^cytoplasm`GO:0000721^molecular_function^(R,R)-butanediol dehydrogenase activity`GO:0008270^molecular_function^zinc ion binding`GO:0006066^biological_process^alcohol metabolic process`GO:0034079^biological_process^butanediol biosynthetic process      .       .       .
+    TRINITY_DN248_c0_g1     TRINITY_DN248_c0_g1_i1  .       .       .       .       .       .       .       .       .       .       .       .       .       .
+    TRINITY_DN260_c0_g1     TRINITY_DN260_c0_g1_i1  PCKA_CANGA^PCKA_CANGA^Q:610-2,H:257-459^100%ID^E:3.05e-153^RecName: Full=Phosphoenolpyruvate carboxykinase [ATP];^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Nakaseomyces; Nakaseomyces/Candida clade     .           TRINITY_DN260_c0_g1::TRINITY_DN260_c0_g1_i1::g.1::m.1   2-610[-]        PCKA_CANGA^PCKA_CANGA^Q:1-203,H:257-459^100%ID^E:2.74e-153^RecName: Full=Phosphoenolpyruvate carboxykinase [ATP];^Eukaryota; Fungi; Dikarya; Ascomycota; Saccharomycotina; Saccharomycetes; Saccharomycetales; Saccharomycetaceae; Nakaseomyces; Nakaseomyces/Candida clade     PF01293.17^PEPCK_ATP^Phosphoenolpyruvate carboxykinase^1-203^E:5.3e-107 .       .       COG1866^Phosphoenolpyruvate Carboxylase KEGG:cgr:CAGL0H06633g`KO:K01610 GO:0005524^molecular_function^ATP binding`GO:0004612^molecular_function^phosphoenolpyruvate carboxykinase (ATP) activity`GO:0006094^biological_process^gluconeogenesis  GO:0004612^molecular_function^phosphoenolpyruvate carboxykinase (ATP) activity`GO:0005524^molecular_function^ATP binding`GO:0006094^biological_process^gluconeogenesis  .       .
+
 
 The above file can be very large.  It's often useful to load it into a spreadsheet software tools such as MS-Excel.  If you have a transcript identifier of interest, you can always just 'grep' to pull out the annotation for that transcript from this report.  We'll use TrinotateWeb to interactively explore these data in a web browser below.
 

@@ -221,7 +221,7 @@ The above file can be very large.  It's often useful to load it into a spreadshe
 Let's use the annotation attributes for the transcripts here as 'names' for the transcripts in the Trinotate database.  This will be useful later when using the TrinotateWeb framework.
 
     %  $TRINOTATE_HOME/util/annotation_importer/import_transcript_names.pl \
-          ../Trinotate.sqlite Trinotate.xls
+          Trinotate.sqlite Trinotate.xls
 
 Nothing exciting to see in running the above command, but know that it's helpful for later on.
 
@@ -314,7 +314,7 @@ Let's change our working directory back to the Trinotate/ workspace:
 Now, load in the transcript expression data stored in the matrices we built earlier:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-            --sqlite ../Trinotate.sqlite \
+            --sqlite Trinotate.sqlite \
             --transcript_mode \
             --samples_file ../samples.txt \
             --count_matrix ../Trinity_trans.counts.matrix \
@@ -323,7 +323,7 @@ Now, load in the transcript expression data stored in the matrices we built earl
 Import the DE results from our edgeR_trans/ directory:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-           --sqlite ../Trinotate.sqlite \
+           --sqlite Trinotate.sqlite \
            --transcript_mode \
            --samples_file ../samples.txt \
            --DE_dir ../edgeR_trans
@@ -331,26 +331,29 @@ Import the DE results from our edgeR_trans/ directory:
 and Import the clusters of transcripts we extracted earlier based on having similar expression profiles across samples:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_transcript_clusters.pl \
-           --sqlite ../Trinotate.sqlite \
+           --sqlite Trinotate.sqlite \
            --group_name DE_all_vs_all \
            --analysis_name diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60 \
-            ../edgeR/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
+            ../edgeR_trans/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
 
 
 
 And now we'll do the same for our gene-level expression and DE results:
 
+    # load in the gene expression data:
+    
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-            --sqlite ../Trinotate.sqlite \
-            --component_mode \
+            --sqlite Trinotate.sqlite \
+            --gene_mode \
             --samples_file ../samples.txt \
             --count_matrix ../Trinity_genes.counts.matrix \
             --fpkm_matrix ../Trinity_genes.TMM.EXPR.matrix
 
+    # load in the gene-level DE results:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-           --sqlite ../Trinotate.sqlite \
-           --component_mode \
+           --sqlite Trinotate.sqlite \
+           --gene_mode \
            --samples_file ../samples.txt \
            --DE_dir ../edgeR_gene
 

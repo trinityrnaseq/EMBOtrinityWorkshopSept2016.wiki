@@ -630,7 +630,7 @@ Having biological replicates for each of your samples is crucial for accurate de
 Create a samples.txt file containing the contents below (tab-delimited), indicating the name of the condition followed by the name of the biological replicate.   Verify the contents of the file using 'cat':
 
 
-**Use your favorite unix text editor (eg. emacs, vim, pico, or nano) to create the file 'samples.txt' containing the tab-delimited contents below**.  Then verify the contents like so: 
+**Use your favorite unix text editor (eg. emacs, vim, or pico) to create the file 'samples.txt' containing the tab-delimited contents below**.  Then verify the contents like so: 
 
     % cat samples.txt
 
@@ -642,6 +642,8 @@ Create a samples.txt file containing the contents below (tab-delimited), indicat
     WT	wt_SRR1582651
     WT	wt_SRR1582649
     WT	wt_SRR1582650
+
+Be sure there's no leading or trailing whitespace and that tab characters are used to separate the two fields.
 
 Here's a trick to verify that you really have tab characters as delimiters:
 
@@ -703,14 +705,13 @@ These data include the log fold change (logFC), log counts per million (logCPM),
 
 The EdgeR analysis above generated both MA and Volcano plots based on these data. Examine any of these like so:
 
-    %  xpdf edgeR_trans/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.MA_n_Volcano.pdf
+     Find and view pdf file:
+     TrinityWS/edgeR_trans/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.MA_n_Volcano.pdf
+     from within the web browser, using apache.
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/volcano_plots.png" width=450 />
 
 The red data points correspond to all those features that were identified as being significant with an FDR <= 0.05.
-
-
->Exit the chart viewer to continue.
 
 
 Trinity facilitates analysis of these data, including scripts for extracting transcripts that are above some statistical significance (FDR threshold) and fold-change in expression, and generating figures such as heatmaps and other useful plots, as described below.
@@ -745,15 +746,13 @@ Note, the number of lines in this file includes the top line with column names, 
 
 Also included among these files is a heatmap 'diffExpr.P1e-3_C2.matrix.log2.centered.genes_vs_samples_heatmap.pdf' as shown below, with transcripts clustered along the vertical axis and samples clustered along the horizontal axis.
 
-
-     % xpdf diffExpr.P1e-3_C2.matrix.log2.centered.genes_vs_samples_heatmap.pdf
+     Find and view pdf file:
+     TrinityWS/edgeR_trans/diffExpr.P1e-3_C2.matrix.log2.centered.genes_vs_samples_heatmap.pdf
+     using apache.
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/DE_genes_heatmap.png" width=450 />
 
 The expression values are plotted in log2 space and mean-centered (mean expression value for each feature is subtracted from each of its expression values in that row), and shows upregulated expression as yellow and downregulated expression as purple. 
-
-
->Exit the PDF viewer to continue.
 
 
 ## Extract transcript clusters by expression profile by cutting the dendrogram
@@ -765,8 +764,9 @@ Extract clusters of transcripts with similar expression profiles by cutting the 
 
 This creates a directory containing the individual transcript clusters, including a pdf file that summarizes expression values for each cluster according to individual charts:
 
-
-     % xpdf diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/my_cluster_plots.pdf
+     Find and view pdf file:
+     TrinityWS/edgeR_trans/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/my_cluster_plots.pdf
+     using apache.
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/DE_clusters.png" width=450 />
 
@@ -787,7 +787,7 @@ Be sure you're in your base working directory:
 
 .
    
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
+    /home/training/TrinityWS
 
 
 Now, run the DE analysis at the gene level like so:

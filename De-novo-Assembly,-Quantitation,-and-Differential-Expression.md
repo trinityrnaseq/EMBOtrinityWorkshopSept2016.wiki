@@ -607,14 +607,16 @@ You can see that as you sequence deeper, you'll end up with an assembly that has
 
 ### Using IGV to examine read support for assembled transcripts
 
-Every assembled transcript is only as valid as the reads that support it.  If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser.  Earlier, when running RSEM to estimate transcript abundance, we generated bam files containing the reads aligned to the assembled transcripts.  Launch IGV on these data like so:
+Every assembled transcript is only as valid as the reads that support it.  If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser.  Earlier, when running RSEM to estimate transcript abundance, we generated bam files containing the reads aligned to the assembled transcripts.  Launch IGV on these data like so.
 
-    % igv.sh -g trinity_out_dir/Trinity.fasta \
-        GSNO_SRR1582648.RSEM/GSNO_SRR1582648.bowtie.csorted.bam,GSNO_SRR1582646.RSEM/GSNO_SRR1582646.bowtie.csorted.bam,GSNO_SRR1582647.RSEM/GSNO_SRR1582647.bowtie.csorted.bam,wt_SRR1582651.RSEM/wt_SRR1582651.bowtie.csorted.bam,wt_SRR1582649.RSEM/wt_SRR1582649.bowtie.csorted.bam,wt_SRR1582650.RSEM/wt_SRR1582650.bowtie.csorted.bam
+First, try to copy the Trinity.fasta file and the various sample *.bam and *.bam.bai files over to your local computer using the apache interface.  Just click your corresponding 'Connect to Apache2' link at: <http://54.229.249.107:3000/connect>, go to your TrinityWS workspace area, and click/download the trinity_out_dir/Trinity.fasta file as well as a couple of .bam (and corresponding .bai) files for viewing in IGV - just for demonstration purposes.
 
->Note, you could also launch IGV via clicking the icon on the desktop and then manually loading in the various input files via the menu, but that does take some time.  Launching it from the command line is rather straightforward and fast.
+To launch IGV, simply type 'igv' in a terminal on your local machine (not on AWS).  Load in the Trinity assembly as a genome via the **_'Genomes' ->'Load Genome from file....' _** menu parameter.
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/igv_trans_view.png" width=450 />
+Then, load in the individual bam files that you want to view using **'File' -> 'Load from File...'** menu option.
+
+
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/igv_trans_view.png" width=600 />
 
 
 Take some time to familiarize yourself with IGV. Look at a few transcripts and consider the read support. View the reads as pairs to examine the paired-read linkages. 
